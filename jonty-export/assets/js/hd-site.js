@@ -179,6 +179,7 @@
   }
   function requiredOk(form) {
     var fields = all("[required]", form);
+    fields.forEach(function (f) { f.setCustomValidity(f.value.trim() ? "" : "Please fill in this field."); });
     for (var k = 0; k < fields.length; k++) {
       if (!fields[k].checkValidity()) { fields[k].reportValidity(); return false; }
     }
@@ -202,8 +203,9 @@
     if (d.email && !EMAIL.test(d.email)) { showError(form, "email", "Please enter a valid email address."); bad = true; }
     else showError(form, "email", "");
     if (bad) return;
-    var msg = "Contractor Application:%0A%0AName: " + d.name + "%0ATrade: " + d.trade + "%0ALocation: " + d.location +
-      "%0AExperience: " + d.experience + " years%0AMobile: " + d.mobile + "%0AEmail: " + d.email + "%0AAbout: " + d.about;
+    var e = encodeURIComponent;
+    var msg = "Contractor Application:%0A%0AName: " + e(d.name) + "%0ATrade: " + e(d.trade) + "%0ALocation: " + e(d.location) +
+      "%0AExperience: " + e(d.experience) + " years%0AMobile: " + e(d.mobile) + "%0AEmail: " + e(d.email) + "%0AAbout: " + e(d.about);
     window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + msg, "_blank");
     finish(form);
   }
@@ -222,7 +224,13 @@
       return;
     }
     // Fallback until the back end is wired up: send the question on WhatsApp.
-    var msg = "FAQ question:%0A%0AName: " + d.name + "%0AEmail: " + d.email + "%0AQuestion: " + encodeURIComponent(d.question);
+    var done = form.nextElementSibling;
+    if (done && done.hasAttribute("data-hd-form-done")) {
+      done.innerHTML = '<p class="font-medium text-foreground mb-1">Almost done</p>' +
+        '<p class="text-sm text-muted-foreground">Your question has opened in WhatsApp. Press send there and we\'ll reply as soon as we can.</p>';
+    }
+    var msg = "FAQ question:%0A%0AName: " + encodeURIComponent(d.name) + "%0AEmail: " + encodeURIComponent(d.email) +
+      "%0AQuestion: " + encodeURIComponent(d.question);
     window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + msg, "_blank");
     finish(form);
   }

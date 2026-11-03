@@ -106,6 +106,12 @@
     if (item && item.parentElement) item.parentElement.setAttribute("data-hd-acc-root", "");
   });
 
+  // Closed accordion answers start hidden (they were force-mounted so the text exists in the HTML)
+  $$("[data-hd-acc]").forEach((t) => {
+    const c = document.getElementById(t.getAttribute("aria-controls"));
+    if (c && t.getAttribute("aria-expanded") !== "true") { c.setAttribute("hidden", ""); c.setAttribute("data-state", "closed"); }
+  });
+
   /* ---------- selects (Radix -> native) ---------- */
   const contractorTrades = ["Builder", "Carpenter", "Electrician", "Handyman", "Painter", "Paver", "Plasterer", "Plumber", "Renovator", "Roofer", "Tiler", "Welder"];
   $$("select[aria-hidden='true']").forEach((s) => s.remove());

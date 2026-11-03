@@ -110,7 +110,11 @@ def relativise(s, here):
         if path in exported:
             return f'{attr}="{os.path.relpath(preview_path(path), base)}"'
         return m.group(0)
-    return re.sub(r'(href|src)="(/[^"]*)"', link, s)
+    s = re.sub(r'(href|src)="(/[^"]*)"', link, s)
+    def opt(m):
+        path = m.group(1)
+        return f'<option value="{os.path.relpath(preview_path(path), base)}"' if path in exported else m.group(0)
+    return re.sub(r'<option value="(/[^"]*)"', opt, s)
 
 for p in pages:
     title, desc = meta(p)
