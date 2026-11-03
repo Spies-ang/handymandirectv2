@@ -207,6 +207,11 @@
     var msg = "Contractor Application:%0A%0AName: " + e(d.name) + "%0ATrade: " + e(d.trade) + "%0ALocation: " + e(d.location) +
       "%0AExperience: " + e(d.experience) + " years%0AMobile: " + e(d.mobile) + "%0AEmail: " + e(d.email) + "%0AAbout: " + e(d.about);
     window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + msg, "_blank");
+    var done = form.nextElementSibling;
+    if (done && done.hasAttribute("data-hd-form-done")) {
+      done.innerHTML = '<p class="font-medium text-foreground mb-1">Almost done</p>' +
+        '<p class="text-sm text-muted-foreground">Your application has opened in WhatsApp. Press send there and our team will be in touch.</p>';
+    }
     finish(form);
   }
 
@@ -243,6 +248,9 @@
       button.addEventListener("click", function () {
         if (kind === "contractor-application") submitContractor(form);
         else if (kind === "faq-question") submitFaq(form, button);
+      });
+      all("input, textarea, select", form).forEach(function (el) {
+        el.addEventListener("input", function () { if (el.name) showError(form, el.name, ""); });
       });
       all("input", form).forEach(function (el) {
         el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); button.click(); } });
