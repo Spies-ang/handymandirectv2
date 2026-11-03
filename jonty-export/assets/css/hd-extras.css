@@ -1,0 +1,29 @@
+/* HandymanDirect: extra styles for the plain-HTML version (load after hd-site.css). */
+[hidden] { display: none !important; }
+
+/* Header dropdowns (Trades, Sign Up) */
+.hd-dd { position: relative; display: inline-flex; }
+.hd-dd-panel {
+  position: absolute; top: calc(100% + 8px); z-index: 60;
+  min-width: 12rem; max-height: 20rem; overflow-y: auto;
+  padding: 4px; border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--popover)); color: hsl(var(--popover-foreground));
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
+}
+.hd-dd-center .hd-dd-panel { left: 50%; transform: translateX(-50%); }
+.hd-dd-end .hd-dd-panel { right: 0; }
+.hd-dd-item {
+  display: block; padding: 6px 8px; border-radius: calc(var(--radius) - 4px);
+  font-size: .875rem; line-height: 1.25rem; white-space: nowrap; text-decoration: none; color: inherit;
+}
+.hd-dd-item:hover, .hd-dd-item:focus-visible { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); outline: none; }
+
+/* Native selects that replaced the custom React dropdowns */
+select.hd-select { appearance: auto; background-color: hsl(var(--background)); }
+
+/* Smooth hero word swap */
+[data-hd-rotate] { transition: opacity .3s ease, transform .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hd-rotate], [data-hd-slider-track] { transition: none !important; }
+}
