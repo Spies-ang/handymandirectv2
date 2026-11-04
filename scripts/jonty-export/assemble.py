@@ -54,7 +54,8 @@ def short(t, n=155):
 def meta(p):
     if p["route"] == "/":
         return home_title, home_desc
-    return short(p["h1"], 60) + " | Handyman Direct", short(p["firstP"])
+    title = p.get("title") or (short(p["h1"], 60) + " | Handyman Direct")
+    return title, short(p["firstP"])
 
 def file_part(route):
     return "index" if route == "/" else route.strip("/")

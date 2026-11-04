@@ -167,6 +167,7 @@
     main: main ? main.outerHTML : "",
     h1: h1 ? txt(h1) : "",
     firstP: firstP || "",
+    title: document.title,
     notes,
   };
 })()

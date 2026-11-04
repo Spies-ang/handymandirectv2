@@ -14,8 +14,9 @@ PY
 npx vite build
 cp /tmp/accordion.tsx.bak src/components/ui/accordion.tsx
 npx vite preview --host 127.0.0.1 --port 4173 & PREVIEW=$!
+trap "kill $PREVIEW 2>/dev/null || true" EXIT
 sleep 3
-node scripts/jonty-export/capture.js http://127.0.0.1:4173 /tmp/hd-capture.json
+node scripts/jonty-export/capture.cjs http://127.0.0.1:4173 /tmp/hd-capture.json
 kill $PREVIEW
 python3 -I scripts/jonty-export/assemble.py /tmp/hd-capture.json . jonty-export
-node scripts/jonty-export/test.js "$PWD/jonty-export" /tmp
+node scripts/jonty-export/test.cjs "$PWD/jonty-export" /tmp

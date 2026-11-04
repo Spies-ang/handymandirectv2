@@ -60,6 +60,7 @@
       if (c) c.hidden = !open;
     }
     toggle.addEventListener("click", function () { set(menu.hidden); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) set(false); });
     all("a", menu).forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
   }
 
@@ -218,12 +219,13 @@
   function submitFaq(form, button) {
     if (!requiredOk(form)) return;
     var d = fieldValues(form);
+    if (!EMAIL.test(d.email)) { showError(form, "form", "Please enter a valid email address."); return; }
     showError(form, "form", "");
     // Hook for the site's own back end: define window.HD_submitFaq = function (data) { return Promise }
     if (typeof window.HD_submitFaq === "function") {
       var label = button.textContent;
       button.disabled = true; button.textContent = "Sending...";
-      Promise.resolve(window.HD_submitFaq(d)).then(function () { finish(form); })
+      new Promise(function (ok) { ok(window.HD_submitFaq(d)); }).then(function () { finish(form); })
         .catch(function () { showError(form, "form", "Something went wrong. Please try again."); })
         .then(function () { button.disabled = false; button.textContent = label; });
       return;
@@ -250,7 +252,7 @@
         else if (kind === "faq-question") submitFaq(form, button);
       });
       all("input, textarea, select", form).forEach(function (el) {
-        el.addEventListener("input", function () { if (el.name) showError(form, el.name, ""); });
+        el.addEventListener("input", function () { if (el.name) showError(form, el.name, ""); showError(form, "form", ""); });
       });
       all("input", form).forEach(function (el) {
         el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); button.click(); } });

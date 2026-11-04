@@ -1,4 +1,4 @@
-// Usage: node test.js <exportDir> <shotDir>
+// Usage: node test.cjs <exportDir> <shotDir>
 const path = require("path");
 const { chromium } = require(process.env.PW_NODE_MODULES ? path.join(process.env.PW_NODE_MODULES, "playwright") : "playwright");
 const [dir, shots] = process.argv.slice(2);

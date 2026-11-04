@@ -1,0 +1,15 @@
+{
+ "/book": [
+  "/book",
+  "/book?..."
+ ],
+ "/contractor/signup": [
+  "/contractor/signup"
+ ],
+ "/login": [
+  "/login"
+ ],
+ "/signup": [
+  "/signup"
+ ]
+}

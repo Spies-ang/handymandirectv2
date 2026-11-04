@@ -1,4 +1,4 @@
-// Usage: node capture.js <baseUrl> <outJson>
+// Usage: node capture.cjs <baseUrl> <outJson>
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require(process.env.PW_NODE_MODULES ? path.join(process.env.PW_NODE_MODULES, "playwright") : "playwright");
