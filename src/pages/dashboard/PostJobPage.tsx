@@ -79,14 +79,19 @@ const PostJobPage = () => {
       setStep(Number(k));
     }
   };
-  const goTo = (k: StepKey) => navigate(routerLocation.pathname, { state: { postJobStep: k } });
+  // Steps saved in history before a reload belong to an old visit whose answers are gone
+  const visitId = useRef(Math.random().toString(36).slice(2));
+  const goTo = (k: StepKey) => navigate(routerLocation.pathname, { state: { postJobStep: k, visit: visitId.current } });
   const goBack = () => navigate(-1);
   useEffect(() => {
-    const k = (routerLocation.state as { postJobStep?: StepKey } | null)?.postJobStep;
-    if (firstRender.current) {
+    const st = routerLocation.state as { postJobStep?: StepKey; visit?: string } | null;
+    const k = st?.postJobStep;
+    const stale = !!k && st?.visit !== visitId.current;
+    if (firstRender.current || stale) {
       firstRender.current = false;
-      // Reloaded halfway through: the answers are gone, so start again from the beginning
+      // Reloaded halfway through (or went Back into an old visit): start again from the beginning
       if (k) navigate(routerLocation.pathname, { replace: true, state: null });
+      applyStep("0a");
       return;
     }
     applyStep(k || "0a");

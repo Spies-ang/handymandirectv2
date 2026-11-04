@@ -96,7 +96,13 @@ const GooglePlacesAutocomplete = ({
     setIsValid(!!value);
   }, [value]);
 
-  if (!GOOGLE_MAPS_API_KEY || (failed && !loaded)) {
+  // When falling back to typing, keep whatever the user already typed as the address
+  const usingFallback = !GOOGLE_MAPS_API_KEY || (failed && !loaded);
+  useEffect(() => {
+    if (usingFallback && inputValue && inputValue !== value) onPlaceSelect(inputValue);
+  }, [usingFallback]);
+
+  if (usingFallback) {
     // Fallback to regular input if no API key, or Google Maps could not load
     return (
       <Input

@@ -42,13 +42,20 @@ const ContractorSignupPage = () => {
   // Each step is a browser history entry, so the Back button goes to the previous step
   const routerLocation = useLocation();
   const firstRender = useRef(true);
-  const goTo = (s: number, replace = false) => navigate(routerLocation.pathname, { state: { signupStep: s }, replace });
+  // Steps saved in history before a reload belong to an old visit whose answers are gone
+  const visitId = useRef(Math.random().toString(36).slice(2));
+  const signedUp = useRef(false);
+  const goTo = (s: number, replace = false) => navigate(routerLocation.pathname, { state: { signupStep: s, visit: visitId.current }, replace });
   const goBack = () => navigate(-1);
   useEffect(() => {
-    const s = (routerLocation.state as { signupStep?: number } | null)?.signupStep;
-    if (firstRender.current) {
+    if (signedUp.current) return; // after signing up, Back never reopens the form
+    const st = routerLocation.state as { signupStep?: number; visit?: string } | null;
+    const s = st?.signupStep;
+    const stale = !!s && st?.visit !== visitId.current;
+    if (firstRender.current || stale) {
       firstRender.current = false;
       if (s) navigate(routerLocation.pathname, { replace: true, state: null }); // reloaded: start over
+      setStep(1);
       return;
     }
     setStep(s || 1);
@@ -121,7 +128,8 @@ const ContractorSignupPage = () => {
       return;
     }
 
-    goTo(4, true); // replace: Back after signing up should not reopen the form
+    signedUp.current = true;
+    setStep(4); // Back after signing up should not reopen the form
     setLoading(false);
   };
 
