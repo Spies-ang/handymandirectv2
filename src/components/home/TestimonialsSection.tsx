@@ -100,8 +100,8 @@ const TestimonialsSection = () => {
                     ))}
                   </ul>
 
-                  {/* CTA */}
-                  <a
+                  {/* CTA (hidden until the platform has a real link; "#" only jumped to the top) */}
+                  {s.link && s.link !== "#" && <a
                     href={s.link}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -109,7 +109,7 @@ const TestimonialsSection = () => {
                     style={{ color: s.badgeColor }}
                   >
                     View all {s.platform} reviews →
-                  </a>
+                  </a>}
                 </div>
               ))}
             </div>

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import logo from "@/assets/logo.png";
+import { useAuth } from "@/contexts/AuthContext";
+import { friendlyError, safeRedirect } from "@/lib/errors";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -14,6 +16,17 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const redirectTo = safeRedirect(searchParams.get("redirect"));
+  const { user, role, loading: authLoading } = useAuth();
+
+  const homeFor = (r: string | null | undefined) =>
+    r === "contractor" ? "/contractor/dashboard" : r === "admin" ? "/admin" : "/dashboard";
+
+  // Already signed in: skip the form
+  useEffect(() => {
+    if (!authLoading && user && role) navigate(redirectTo || homeFor(role), { replace: true });
+  }, [authLoading, user, role]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +35,7 @@ const LoginPage = () => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't sign you in", description: friendlyError(error.message), variant: "destructive" });
       setLoading(false);
       return;
     }
@@ -36,10 +49,7 @@ const LoginPage = () => {
 
       if (roleError) console.error("Role fetch error:", roleError.message);
 
-      const role = roleData?.role;
-      if (role === "contractor") navigate("/contractor/dashboard");
-      else if (role === "admin") navigate("/admin");
-      else navigate("/dashboard"); // fallback for customer or unknown role
+      navigate(redirectTo || homeFor(roleData?.role), { replace: true }); // customer or unknown role falls back to /dashboard
     }
 
     setLoading(false);

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { friendlyError } from "@/lib/errors";
 import logo from "@/assets/logo.png";
 
 const ResetPasswordPage = () => {
@@ -13,23 +14,37 @@ const ResetPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [invalid, setInvalid] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
+    // Expired or already-used links come back with an error in the URL
+    const params = new URLSearchParams(window.location.hash.slice(1) + "&" + window.location.search.slice(1));
+    if (params.get("error") || params.get("error_code")) setInvalid(true);
+    // No recovery session after a few seconds: the link is missing, bad or expired
+    const timer = setTimeout(() => setInvalid(true), 6000);
+
     // Listen for the PASSWORD_RECOVERY event from the email link
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
+        clearTimeout(timer);
         setReady(true);
       }
     });
 
     // Also check if there's already a session (user clicked the link)
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setReady(true);
-    });
+      if (session) {
+        clearTimeout(timer);
+        setReady(true);
+      }
+    }).catch(() => undefined);
 
-    return () => subscription.unsubscribe();
+    return () => {
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,7 +65,7 @@ const ResetPasswordPage = () => {
     const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't update your password", description: friendlyError(error.message), variant: "destructive" });
     } else {
       await supabase.auth.signOut();
       toast({ title: "Password updated", description: "Password updated — please log in." });
@@ -59,6 +74,26 @@ const ResetPasswordPage = () => {
 
     setLoading(false);
   };
+
+  if (!ready && invalid) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <Link to="/" className="inline-block mx-auto mb-4">
+              <img src={logo} alt="Handyman Direct" className="h-12" />
+            </Link>
+            <CardTitle className="font-display text-2xl">This link has expired</CardTitle>
+            <CardDescription>Password reset links only work once and expire after a while. Request a new one below.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Button className="w-full" onClick={() => navigate("/forgot-password")}>Send me a new link</Button>
+            <Button variant="outline" className="w-full" onClick={() => navigate("/login")}>Back to sign in</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (!ready) {
     return (

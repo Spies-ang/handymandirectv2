@@ -49,7 +49,7 @@ const TradeCityPage = () => {
               {trade.description}
             </p>
             <Link to={`/book?trade=${trade.slug}`}>
-              <Button size="lg" className="gap-2 text-base px-8">
+              <Button size="lg" className="gap-2 text-base px-8 max-w-full h-auto min-h-11 py-3 whitespace-normal text-center">
                 Find a {trade.name} in {city.name} <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

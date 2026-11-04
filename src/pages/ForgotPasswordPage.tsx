@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { friendlyError } from "@/lib/errors";
 import logo from "@/assets/logo.png";
 
 const ForgotPasswordPage = () => {
@@ -23,7 +24,7 @@ const ForgotPasswordPage = () => {
     });
 
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't send the reset link", description: friendlyError(error.message), variant: "destructive" });
     } else {
       setSent(true);
     }

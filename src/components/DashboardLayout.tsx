@@ -70,6 +70,24 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             </DropdownMenu>
           </div>
         </div>
+        {/* Phones: the same links as a scrollable row under the header */}
+        <nav className="md:hidden border-t overflow-x-auto" aria-label="Dashboard">
+          <div className="container flex gap-1 py-2">
+            {customerLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`shrink-0 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                  location.pathname === link.to
+                    ? "text-primary bg-accent"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
       </header>
 
       <main className="flex-1">

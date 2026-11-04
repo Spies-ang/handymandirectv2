@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, CheckCircle } from "lucide-react";
+import { Plus, CheckCircle, X } from "lucide-react";
+import { friendlyError } from "@/lib/errors";
 import { isValidSAPhone, isValidEmail, SA_PHONE_ERROR, EMAIL_ERROR } from "@/lib/validation";
 import GooglePlacesAutocomplete from "@/components/GooglePlacesAutocomplete";
 import logo from "@/assets/logo.png";
@@ -34,12 +35,31 @@ const ContractorSignupPage = () => {
   const [loading, setLoading] = useState(false);
   const [phoneError, setPhoneError] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Each step is a browser history entry, so the Back button goes to the previous step
+  const routerLocation = useLocation();
+  const firstRender = useRef(true);
+  const goTo = (s: number, replace = false) => navigate(routerLocation.pathname, { state: { signupStep: s }, replace });
+  const goBack = () => navigate(-1);
+  useEffect(() => {
+    const s = (routerLocation.state as { signupStep?: number } | null)?.signupStep;
+    if (firstRender.current) {
+      firstRender.current = false;
+      if (s) navigate(routerLocation.pathname, { replace: true, state: null }); // reloaded: start over
+      return;
+    }
+    setStep(s || 1);
+  }, [routerLocation.key]);
+
   const progress = (step / 3) * 100;
 
-  const addTrade = () => setTrades([...trades, ""]);
+  const addTrade = () => {
+    if (trades.length < TRADES.length && trades.every(Boolean)) setTrades([...trades, ""]);
+  };
+  const removeTrade = (index: number) => setTrades(trades.length > 1 ? trades.filter((_, i) => i !== index) : [""]);
   const updateTrade = (index: number, value: string) => {
     const updated = [...trades];
     updated[index] = value;
@@ -48,6 +68,13 @@ const ContractorSignupPage = () => {
 
   const validateStep1 = (): boolean => {
     let valid = true;
+    const missing: Record<string, string> = {};
+    if (!firstName.trim()) missing.firstName = "Please enter your first name.";
+    if (!surname.trim()) missing.surname = "Please enter your surname.";
+    if (!companyName.trim()) missing.companyName = "Please enter your company name.";
+    if (password.length < 6) missing.password = "Your password must be at least 6 characters.";
+    setFieldErrors(missing);
+    if (Object.keys(missing).length) valid = false;
     if (!isValidSAPhone(mobile)) {
       setPhoneError(SA_PHONE_ERROR);
       valid = false;
@@ -60,11 +87,11 @@ const ContractorSignupPage = () => {
     } else {
       setEmailError("");
     }
-    return valid && !!firstName && !!surname && !!password;
+    return valid;
   };
 
   const handleNext = () => {
-    if (validateStep1()) setStep(2);
+    if (validateStep1()) goTo(2);
   };
 
   const handleSubmit = async () => {
@@ -76,10 +103,10 @@ const ContractorSignupPage = () => {
       password,
       options: {
         data: {
-          full_name: `${firstName} ${surname}`,
+          full_name: `${firstName.trim()} ${surname.trim()}`,
           mobile,
           role: "contractor",
-          company_name: companyName,
+          company_name: companyName.trim(),
           trade_categories: JSON.stringify(validTrades),
           company_address: companyAddress,
           coverage_radius_km: coverageRadius,
@@ -89,12 +116,12 @@ const ContractorSignupPage = () => {
     });
 
     if (error) {
-      toast({ title: "Signup failed", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't create your account", description: friendlyError(error.message), variant: "destructive" });
       setLoading(false);
       return;
     }
 
-    setStep(4);
+    goTo(4, true); // replace: Back after signing up should not reopen the form
     setLoading(false);
   };
 
@@ -118,17 +145,21 @@ const ContractorSignupPage = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label>First Name</Label>
-                  <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="John" required />
+                  <Label htmlFor="cs-first">First Name</Label>
+                  <Input id="cs-first" value={firstName} onChange={(e) => { setFirstName(e.target.value); setFieldErrors((f) => ({ ...f, firstName: "" })); }} placeholder="John" required />
+                  {fieldErrors.firstName && <p className="text-xs text-destructive">{fieldErrors.firstName}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label>Surname</Label>
-                  <Input value={surname} onChange={(e) => setSurname(e.target.value)} placeholder="Doe" required />
+                  <Label htmlFor="cs-surname">Surname</Label>
+                  <Input id="cs-surname" value={surname} onChange={(e) => { setSurname(e.target.value); setFieldErrors((f) => ({ ...f, surname: "" })); }} placeholder="Doe" required />
+                  {fieldErrors.surname && <p className="text-xs text-destructive">{fieldErrors.surname}</p>}
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Mobile Number</Label>
+                <Label htmlFor="cs-mobile">Mobile Number</Label>
                 <Input
+                  id="cs-mobile"
+                  type="tel"
                   value={mobile}
                   onChange={(e) => { setMobile(e.target.value); setPhoneError(""); }}
                   placeholder="081 234 5678"
@@ -137,8 +168,9 @@ const ContractorSignupPage = () => {
                 {phoneError && <p className="text-xs text-destructive">{phoneError}</p>}
               </div>
               <div className="space-y-2">
-                <Label>Email</Label>
+                <Label htmlFor="cs-email">Email</Label>
                 <Input
+                  id="cs-email"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setEmailError(""); }}
@@ -148,12 +180,14 @@ const ContractorSignupPage = () => {
                 {emailError && <p className="text-xs text-destructive">{emailError}</p>}
               </div>
               <div className="space-y-2">
-                <Label>Password</Label>
-                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} />
+                <Label htmlFor="cs-password">Password</Label>
+                <Input id="cs-password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); setFieldErrors((f) => ({ ...f, password: "" })); }} placeholder="At least 6 characters" required minLength={6} />
+                {fieldErrors.password && <p className="text-xs text-destructive">{fieldErrors.password}</p>}
               </div>
               <div className="space-y-2">
-                <Label>Company Name</Label>
-                <Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Your Company" required />
+                <Label htmlFor="cs-company">Company Name</Label>
+                <Input id="cs-company" value={companyName} onChange={(e) => { setCompanyName(e.target.value); setFieldErrors((f) => ({ ...f, companyName: "" })); }} placeholder="Your Company" required />
+                {fieldErrors.companyName && <p className="text-xs text-destructive">{fieldErrors.companyName}</p>}
               </div>
               <Button className="w-full" onClick={handleNext}>
                 Next →
@@ -165,21 +199,30 @@ const ContractorSignupPage = () => {
             <div className="space-y-4">
               <h3 className="font-display font-bold text-lg">Select Your Trades</h3>
               {trades.map((trade, i) => (
-                <Select key={i} value={trade} onValueChange={(v) => updateTrade(i, v)}>
-                  <SelectTrigger><SelectValue placeholder="Select a trade" /></SelectTrigger>
-                  <SelectContent>
-                    {TRADES.filter((t) => !trades.includes(t) || t === trade).map((t) => (
-                      <SelectItem key={t} value={t}>{t}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div key={i} className="flex gap-2">
+                  <Select value={trade} onValueChange={(v) => updateTrade(i, v)}>
+                    <SelectTrigger aria-label={`Trade ${i + 1}`}><SelectValue placeholder="Select a trade" /></SelectTrigger>
+                    <SelectContent>
+                      {TRADES.filter((t) => !trades.includes(t) || t === trade).map((t) => (
+                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {trades.length > 1 && (
+                    <Button variant="ghost" size="icon" aria-label="Remove this trade" onClick={() => removeTrade(i)}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
               ))}
-              <Button variant="outline" size="sm" onClick={addTrade} className="gap-1">
-                <Plus className="w-4 h-4" /> Add another trade
-              </Button>
+              {trades.length < TRADES.length && (
+                <Button variant="outline" size="sm" onClick={addTrade} className="gap-1" disabled={!trades.every(Boolean)}>
+                  <Plus className="w-4 h-4" /> Add another trade
+                </Button>
+              )}
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-                <Button className="flex-1" onClick={() => setStep(3)} disabled={!trades.some(Boolean)}>Next →</Button>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
+                <Button className="flex-1" onClick={() => goTo(3)} disabled={!trades.some(Boolean)}>Next →</Button>
               </div>
             </div>
           )}
@@ -208,7 +251,7 @@ const ContractorSignupPage = () => {
                 </Select>
               </div>
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
                 <Button className="flex-1" onClick={handleSubmit} disabled={loading || !companyAddress}>
                   {loading ? "Submitting..." : "Complete Signup"}
                 </Button>

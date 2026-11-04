@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
 
@@ -9,6 +9,8 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   const { user, loading, role } = useAuth();
+  const location = useLocation();
+  const loginUrl = `/login?redirect=${encodeURIComponent(location.pathname + location.search)}`;
   const [roleTimeout, setRoleTimeout] = useState(false);
 
   // If loading is done but role is still null after 5 seconds, stop waiting
@@ -28,12 +30,12 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginUrl} replace />;
   }
 
   // Role fetch failed or timed out — redirect to login
   if (allowedRoles && !role && roleTimeout) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginUrl} replace />;
   }
 
   // Still waiting for role to load (brief moment)
