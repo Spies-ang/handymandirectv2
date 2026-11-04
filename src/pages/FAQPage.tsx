@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { friendlyError } from "@/lib/errors";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -56,6 +57,10 @@ const FAQPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!name.trim() || !question.trim()) {
+      setError("Please fill in your name and your question.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -71,7 +76,7 @@ const FAQPage = () => {
       .insert({ message, user_id: ANONYMOUS_USER_ID });
 
     if (dbError) {
-      setError("Something went wrong. Please try again.");
+      setError(friendlyError(dbError.message));
     } else {
       setSubmitted(true);
       setName("");

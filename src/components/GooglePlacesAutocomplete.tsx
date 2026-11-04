@@ -28,6 +28,8 @@ const GooglePlacesAutocomplete = ({
   const [inputValue, setInputValue] = useState(value);
   const [isValid, setIsValid] = useState(!!value);
   const [loaded, setLoaded] = useState(!!window.google?.maps?.places);
+  // Google Maps blocked (ad blocker, network, bad key): let people type the address instead
+  const [failed, setFailed] = useState(false);
 
   // Load Google Maps script
   useEffect(() => {
@@ -37,18 +39,36 @@ const GooglePlacesAutocomplete = ({
     }
     if (!GOOGLE_MAPS_API_KEY) return;
 
-    const existingScript = document.querySelector('script[src*="maps.googleapis.com"]');
-    if (existingScript) return;
+    // Give up waiting after 8 seconds and fall back to typing
+    const timer = setTimeout(() => {
+      if (!window.google?.maps?.places) setFailed(true);
+    }, 8000);
+
+    const existingScript = document.querySelector('script[src*="maps.googleapis.com"]') as HTMLScriptElement | null;
+    if (existingScript) {
+      existingScript.addEventListener("error", () => setFailed(true));
+      const poll = setInterval(() => {
+        if (window.google?.maps?.places) {
+          setLoaded(true);
+          clearInterval(poll);
+        }
+      }, 300);
+      return () => {
+        clearTimeout(timer);
+        clearInterval(poll);
+      };
+    }
 
     window.initGooglePlaces = () => setLoaded(true);
     const script = document.createElement("script");
+    script.onerror = () => setFailed(true);
     script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initGooglePlaces`;
     script.async = true;
     script.defer = true;
     document.head.appendChild(script);
 
     return () => {
-      delete window.initGooglePlaces;
+      clearTimeout(timer);
     };
   }, []);
 
@@ -76,8 +96,8 @@ const GooglePlacesAutocomplete = ({
     setIsValid(!!value);
   }, [value]);
 
-  if (!GOOGLE_MAPS_API_KEY) {
-    // Fallback to regular input if no API key
+  if (!GOOGLE_MAPS_API_KEY || (failed && !loaded)) {
+    // Fallback to regular input if no API key, or Google Maps could not load
     return (
       <Input
         value={inputValue}

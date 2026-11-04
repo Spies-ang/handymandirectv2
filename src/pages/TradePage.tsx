@@ -106,7 +106,6 @@ const TradePage = () => {
                 <span className="w-2 h-2 rounded-full bg-primary inline-block" />
                 <span className="text-sm font-medium text-foreground">Recent posts</span>
               </div>
-              <Link to="/blog" className="text-sm font-medium text-primary hover:underline">View all</Link>
             </div>
 
             {/* Scrollable post list */}

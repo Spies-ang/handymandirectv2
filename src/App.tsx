@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import RouteEffects from "@/components/RouteEffects";
 import Index from "./pages/Index";
 import BookingPage from "./pages/BookingPage";
 import ContractorsPage from "./pages/ContractorsPage";
@@ -54,6 +55,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <RouteEffects />
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<Index />} />

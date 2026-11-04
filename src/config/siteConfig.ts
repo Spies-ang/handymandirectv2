@@ -65,7 +65,7 @@ export const reviewPlatforms: ReviewPlatform[] = [
     excerpts: sharedExcerpts,
     badgeColor: "#00B67A",
     logo: "T",
-    link: "#",
+    link: "https://www.trustpilot.com/review/handymandirect.co.za",
   },
   {
     platform: "Facebook",

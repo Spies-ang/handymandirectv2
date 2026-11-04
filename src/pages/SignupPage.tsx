@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { isValidSAPhone, isValidEmail, SA_PHONE_ERROR, EMAIL_ERROR } from "@/lib/validation";
+import { friendlyError } from "@/lib/errors";
 import logo from "@/assets/logo.png";
 
 const SignupPage = () => {
@@ -56,7 +57,7 @@ const SignupPage = () => {
     });
 
     if (error) {
-      toast({ title: "Signup failed", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't create your account", description: friendlyError(error.message), variant: "destructive" });
       setLoading(false);
       return;
     }

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -67,6 +67,31 @@ const PostJobPage = () => {
   const [photos, setPhotos] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Each step is a browser history entry, so the phone/browser Back button goes to the previous step
+  const routerLocation = useLocation();
+  const firstRender = useRef(true);
+  type StepKey = "0a" | "0b" | "1" | "2" | "3" | "4";
+  const applyStep = (k: StepKey) => {
+    if (k === "0a" || k === "0b") {
+      setStep(0);
+      setStep0Phase(k === "0a" ? "a" : "b");
+    } else {
+      setStep(Number(k));
+    }
+  };
+  const goTo = (k: StepKey) => navigate(routerLocation.pathname, { state: { postJobStep: k } });
+  const goBack = () => navigate(-1);
+  useEffect(() => {
+    const k = (routerLocation.state as { postJobStep?: StepKey } | null)?.postJobStep;
+    if (firstRender.current) {
+      firstRender.current = false;
+      // Reloaded halfway through: the answers are gone, so start again from the beginning
+      if (k) navigate(routerLocation.pathname, { replace: true, state: null });
+      return;
+    }
+    applyStep(k || "0a");
+  }, [routerLocation.key]);
+
   const totalSteps = 5;
   const progress = (step / (totalSteps - 1)) * 100;
 
@@ -128,10 +153,23 @@ const PostJobPage = () => {
       }
     }
 
+    // Keep the "Before You Post" answers with the job (no extra columns needed), with the flags the form promises
+    const flags = [
+      needsPermissionWarning ? "[Pending Approval]" : "",
+      isExploring ? "[Exploratory]" : "",
+    ].filter(Boolean).join(" ");
+    const preCheck = [
+      `Property: ${ownership}`,
+      ownership === "Tenant" ? `Landlord permission: ${landlordPermission}` : "",
+      `Budget range: ${budgetRange}`,
+      `Readiness: ${readiness}`,
+    ].filter(Boolean).join("\n");
+    const fullDescription = [flags, description, preCheck].filter(Boolean).join("\n\n");
+
     const { error } = await supabase.from("jobs").insert({
       customer_id: user.id,
       trade_category: tradeCategory,
-      description,
+      description: fullDescription,
       budget,
       location,
       timing,
@@ -145,7 +183,7 @@ const PostJobPage = () => {
       toast({ title: "Error posting job", description: "Something went wrong. Please try again.", variant: "destructive" });
     } else {
       toast({ title: "Job posted successfully!" });
-      navigate("/dashboard/requests");
+      navigate("/dashboard/requests", { replace: true });
     }
     setLoading(false);
   };
@@ -157,7 +195,7 @@ const PostJobPage = () => {
       <div className="container max-w-2xl py-8">
         <div className="flex items-center justify-between mb-6">
           <img src={logo} alt="Handyman Direct" className="h-10" />
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}><X className="w-5 h-5" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Close" onClick={() => navigate("/dashboard")}><X className="w-5 h-5" /></Button>
         </div>
 
         <div className="mb-6">
@@ -217,7 +255,7 @@ const PostJobPage = () => {
 
               <Button
                 className="w-full"
-                onClick={() => setStep0Phase("b")}
+                onClick={() => goTo("0b")}
                 disabled={!canProceedStep0A()}
               >
                 Next →
@@ -275,8 +313,8 @@ const PostJobPage = () => {
               )}
 
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep0Phase("a")}>Back</Button>
-                <Button className="flex-1" onClick={() => setStep(1)} disabled={!canProceedStep0B()}>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
+                <Button className="flex-1" onClick={() => goTo("1")} disabled={!canProceedStep0B()}>
                   Next →
                 </Button>
               </div>
@@ -292,7 +330,7 @@ const PostJobPage = () => {
               {SERVICE_TYPES.map(({ value, label, desc, icon: Icon }) => (
                 <button
                   key={value}
-                  onClick={() => { setServiceType(value); setStep(2); }}
+                  onClick={() => { setServiceType(value); goTo("2"); }}
                   className={`w-full text-left p-4 rounded-lg border-2 transition-colors flex items-start gap-3 ${
                     serviceType === value ? "border-primary bg-accent" : "border-border hover:border-primary/50"
                   }`}
@@ -304,7 +342,7 @@ const PostJobPage = () => {
                   </div>
                 </button>
               ))}
-              <Button variant="outline" className="w-full" onClick={() => { setStep(0); setStep0Phase("b"); }}>Back</Button>
+              <Button variant="outline" className="w-full" onClick={goBack}>Back</Button>
             </CardContent>
           </Card>
         )}
@@ -351,8 +389,8 @@ const PostJobPage = () => {
                 </div>
               </div>
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-                <Button className="flex-1" onClick={() => setStep(3)} disabled={!tradeCategory || !description}>Next →</Button>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
+                <Button className="flex-1" onClick={() => goTo("3")} disabled={!tradeCategory || !description}>Next →</Button>
               </div>
             </CardContent>
           </Card>
@@ -372,8 +410,8 @@ const PostJobPage = () => {
                 />
               </div>
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
-                <Button className="flex-1" onClick={() => setStep(4)} disabled={!location}>Next →</Button>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
+                <Button className="flex-1" onClick={() => goTo("4")} disabled={!location}>Next →</Button>
               </div>
             </CardContent>
           </Card>
@@ -398,7 +436,7 @@ const PostJobPage = () => {
                 <div className="py-2"><span className="text-muted-foreground">Description</span><p className="mt-1">{description}</p></div>
               </div>
               <div className="flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={() => setStep(3)}>Back</Button>
+                <Button variant="outline" className="flex-1" onClick={goBack}>Back</Button>
                 <Button className="flex-1" onClick={handleSubmit} disabled={loading}>
                   {loading ? "Submitting..." : "Submit Job"}
                 </Button>

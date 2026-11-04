@@ -42,7 +42,7 @@ const AreaPage = () => {
             </h1>
             <p className="text-lg text-muted-foreground mb-6">{city.description}</p>
             <Link to="/book">
-              <Button size="lg" className="gap-2 text-base px-8">
+              <Button size="lg" className="gap-2 text-base px-8 max-w-full h-auto min-h-11 py-3 whitespace-normal text-center">
                 Post a Job in {city.name} <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

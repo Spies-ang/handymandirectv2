@@ -15,6 +15,7 @@ import { Upload, X, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { friendlyError } from "@/lib/errors";
 
 // ── Static data ──────────────────────────────────────────────────────────────
 
@@ -26,10 +27,14 @@ const TIER_CONFIG: Record<Tier, { label: string; color: string; bgColor: string 
   master:       { label: "Master",       color: "#2B7BCC", bgColor: "#2B7BCC20" },
 };
 
+// Same trade list as the rest of the site, so every trade page can preselect its trade
 const TRADES = [
   "Builder", "Carpenter", "Electrician", "Handyman", "Painter",
   "Paver", "Plasterer", "Plumber", "Renovator", "Roofer", "Tiler", "Welder",
+  "Bathroom", "Kitchen", "Door", "Home Repairs", "Property Maintenance", "Contractor",
 ];
+const tradeFromSlug = (slug: string) =>
+  TRADES.find((t) => t.toLowerCase().replace(/\s+/g, "-") === slug.toLowerCase()) || "";
 
 const BUDGET_OPTIONS = [
   "R0 – R500", "R500 – R1,500", "R1,500 – R5,000",
@@ -47,14 +52,20 @@ const TIER_SERVICE_TYPE: Record<Tier, "multiple_quotes" | "site_assessment" | "i
   master:       "instant_booking",
 };
 
-// Submit button label based on service param
+// Submit button label based on service param (both the long and the short slugs used by the pricing cards)
 const SUBMIT_LABELS: Record<string, string> = {
   "multiple-contractor-quotes": "Get Free Quotes",
+  "multiple-quotes":            "Get Free Quotes",
   "guesstimate-quotation":      "Get Guesstimate",
+  "guesstimate":                "Get Guesstimate",
   "site-assessment":            "Request Assessment",
+  "assessment":                 "Request Assessment",
   "home-inspection":            "Request Inspection",
+  "inspection":                 "Request Inspection",
   "annual-maintenance":         "Request Plan",
+  "maintenance":                "Request Plan",
   "instant-booking":            "Book Contractor Now",
+  "instant":                    "Book Contractor Now",
 };
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -62,7 +73,7 @@ const SUBMIT_LABELS: Record<string, string> = {
 const BookingPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
 
   const tradeParam   = searchParams.get("trade") || "";
@@ -73,9 +84,7 @@ const BookingPage = () => {
   const tierCfg = TIER_CONFIG[tier];
 
   // ── Form state ────────────────────────────────────────────────────────────
-  const [trade, setTrade]                       = useState(
-    TRADES.find((t) => t.toLowerCase() === tradeParam.toLowerCase()) || ""
-  );
+  const [trade, setTrade]                       = useState(tradeFromSlug(tradeParam));
   const [description, setDescription]           = useState("");
   const [specificRequirements, setSpecificReq]  = useState("");
   const [exactIssue, setExactIssue]             = useState("");
@@ -87,13 +96,15 @@ const BookingPage = () => {
   const [submitting, setSubmitting]             = useState(false);
   const [done, setDone]                         = useState(false);
 
-  // Redirect to login if not authenticated
+  // Redirect to login if not authenticated (wait until the session has loaded).
+  // replace: so the Back button returns to the page before, not to this redirect.
   useEffect(() => {
-    if (user === null) {
+    if (!authLoading && !user) {
       toast({ title: "Sign in required", description: "Please sign in to post a job." });
-      navigate(`/login?redirect=/book?trade=${tradeParam}&tier=${tier}`);
+      const here = `/book${window.location.search}`;
+      navigate(`/login?redirect=${encodeURIComponent(here)}`, { replace: true });
     }
-  }, [user]);
+  }, [authLoading, user]);
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
   const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -182,7 +193,7 @@ const BookingPage = () => {
 
     const { error } = await supabase.from("jobs").insert({
       customer_id:   user.id,
-      trade_category: trade.toLowerCase(),
+      trade_category: trade, // same casing as contractor trades and Post a Job ("Plumber")
       service_type:  TIER_SERVICE_TYPE[tier],
       description:   buildDescription(),
       location,
@@ -192,7 +203,7 @@ const BookingPage = () => {
     });
 
     if (error) {
-      toast({ title: "Submission failed", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't post your job", description: friendlyError(error.message), variant: "destructive" });
       setSubmitting(false);
       return;
     }

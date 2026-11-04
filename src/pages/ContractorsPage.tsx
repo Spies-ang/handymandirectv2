@@ -37,12 +37,33 @@ const ContractorsPage = () => {
   const [form, setForm] = useState({ name: "", trade: "", location: "", experience: "", mobile: "", email: "", about: "" });
   const [phoneError, setPhoneError] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [tradeError, setTradeError] = useState("");
+  const [formError, setFormError] = useState("");
 
   const update = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     let hasError = false;
+
+    // The trade dropdown is a custom control, so the browser's "required" check never fires for it
+    if (!form.trade) {
+      setTradeError("Please select your trade.");
+      hasError = true;
+    } else {
+      setTradeError("");
+    }
+
+    // Fields filled with only spaces, or experience that isn't a number
+    if (!form.name.trim() || !form.location.trim() || !form.experience.trim()) {
+      setFormError("Please fill in your name, location and years of experience.");
+      hasError = true;
+    } else if (!/^\d{1,2}$/.test(form.experience.trim())) {
+      setFormError("Please enter your years of experience as a number, for example 5.");
+      hasError = true;
+    } else {
+      setFormError("");
+    }
 
     if (!isValidSAPhone(form.mobile)) {
       setPhoneError(SA_PHONE_ERROR);
@@ -60,8 +81,19 @@ const ContractorsPage = () => {
 
     if (hasError) return;
 
-    const msg = `Contractor Application:%0A%0AName: ${form.name}%0ATrade: ${form.trade}%0ALocation: ${form.location}%0AExperience: ${form.experience} years%0AMobile: ${form.mobile}%0AEmail: ${form.email}%0AAbout: ${form.about}`;
-    window.open(`https://wa.me/27817533284?text=${msg}`, "_blank");
+    const text = [
+      "Contractor Application:",
+      "",
+      `Name: ${form.name.trim()}`,
+      `Trade: ${form.trade}`,
+      `Location: ${form.location.trim()}`,
+      `Experience: ${form.experience.trim()} years`,
+      `Mobile: ${form.mobile.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `About: ${form.about.trim()}`,
+    ].join("\n");
+    // encodeURIComponent keeps names like "Jan & Sons", "#1" and "+" emails intact
+    window.open(`https://wa.me/27817533284?text=${encodeURIComponent(text)}`, "_blank");
     setSubmitted(true);
   };
 
@@ -134,8 +166,8 @@ const ContractorsPage = () => {
             {submitted ? (
               <div className="text-center py-8 bg-card rounded-xl border p-8">
                 <CheckCircle2 className="w-16 h-16 text-primary mx-auto mb-4" />
-                <h3 className="font-display font-bold text-2xl text-foreground mb-2">Application Sent!</h3>
-                <p className="text-muted-foreground">We'll review your details and contact you soon.</p>
+                <h3 className="font-display font-bold text-2xl text-foreground mb-2">Almost done</h3>
+                <p className="text-muted-foreground">Your application has opened in WhatsApp. Press send there and we'll review your details and contact you soon.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="bg-card rounded-xl border p-6 md:p-8 space-y-4">
@@ -146,12 +178,13 @@ const ContractorsPage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="trade-select">Trade *</Label>
-                    <Select required value={form.trade} onValueChange={(v) => update("trade", v)}>
+                    <Select required value={form.trade} onValueChange={(v) => { update("trade", v); setTradeError(""); }}>
                       <SelectTrigger id="trade-select" aria-label="Trade"><SelectValue placeholder="Select trade" /></SelectTrigger>
                       <SelectContent>
                         {trades.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                       </SelectContent>
                     </Select>
+                    {tradeError && <p className="text-xs text-destructive">{tradeError}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="exp">Years of Experience *</Label>
@@ -191,6 +224,7 @@ const ContractorsPage = () => {
                   <Label htmlFor="about">Tell us about yourself</Label>
                   <Textarea id="about" value={form.about} onChange={(e) => update("about", e.target.value)} placeholder="What makes you a great contractor?" rows={3} />
                 </div>
+                {formError && <p className="text-sm text-destructive">{formError}</p>}
                 <Button type="submit" size="lg" className="w-full gap-2">
                   Submit Application <ArrowRight className="w-4 h-4" />
                 </Button>

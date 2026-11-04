@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { friendlyError } from "@/lib/errors";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,14 +18,21 @@ const DashboardProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const supportLink = (field: string) =>
+    `https://wa.me/27817533284?text=${encodeURIComponent(`Hi, please update the ${field} on my HandymanDirect account (${profile?.email || ""}).`)}`;
+
   const handlePasswordChange = async () => {
+    if (newPassword.length < 6) {
+      toast({ title: "Password too short", description: "Your password must be at least 6 characters.", variant: "destructive" });
+      return;
+    }
     if (newPassword !== confirmPassword) {
       toast({ title: "Passwords don't match", variant: "destructive" });
       return;
     }
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error) toast({ title: "Couldn't update your password", description: friendlyError(error.message), variant: "destructive" });
     else {
       toast({ title: "Password updated!" });
       setNewPassword("");
@@ -63,20 +71,25 @@ const DashboardProfile = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center">
-                    <User className="w-8 h-8 text-primary" />
+                  <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center overflow-hidden">
+                    {profile?.profile_picture_url
+                      ? <img src={profile.profile_picture_url} alt="" className="w-full h-full object-cover" />
+                      : <User className="w-8 h-8 text-primary" />}
                   </div>
-                  <Button variant="outline" size="sm">Update Photo</Button>
                 </div>
                 <div className="grid gap-4">
                   <div><Label className="text-muted-foreground text-xs">Full Name</Label><p className="font-medium">{profile?.full_name || "—"}</p></div>
                   <div className="flex items-center justify-between">
                     <div><Label className="text-muted-foreground text-xs">Mobile Number</Label><p className="font-medium">{profile?.mobile || "—"}</p></div>
-                    <Button variant="outline" size="sm">Update</Button>
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={supportLink("mobile number")} target="_blank" rel="noopener noreferrer">Update</a>
+                    </Button>
                   </div>
                   <div className="flex items-center justify-between">
                     <div><Label className="text-muted-foreground text-xs">Email Address</Label><p className="font-medium">{profile?.email || "—"}</p></div>
-                    <Button variant="outline" size="sm">Update</Button>
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={supportLink("email address")} target="_blank" rel="noopener noreferrer">Update</a>
+                    </Button>
                   </div>
                   <div><Label className="text-muted-foreground text-xs">Home Address</Label><p className="text-sm text-muted-foreground">Post a job first</p></div>
                   <div><Label className="text-muted-foreground text-xs">Job Address</Label><p className="text-sm text-muted-foreground">Post a job first</p></div>
