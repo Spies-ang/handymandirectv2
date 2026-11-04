@@ -54,7 +54,6 @@ The trade, area and trade-in-area pages share three layouts, so if you prefer on
    | `/contractor/signup` | Contractor sign-up |
    | `/login` | Login |
    | `/book?trade=builder` (and other trades) | Post a job, with that trade selected if possible |
-   | `/blog` | Advice and Tips |
 
    The header always shows the logged-out state (Login and Sign Up). If you want the logged-in state there, swap those two buttons in `Site.Master` based on the session.
 5. **URLs.** The new pages use `/trade/{trade}`, `/area/{city}` and `/area/{city}/{trade}`. The live site currently uses URLs like `/builder` and `/services/handyman`. To keep Google rankings, either keep the existing URLs for existing pages or add 301 redirects from the old URLs to the new ones.
