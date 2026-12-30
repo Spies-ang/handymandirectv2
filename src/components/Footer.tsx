@@ -65,7 +65,6 @@ const Footer = () => (
 
       <div className="border-t border-background/20 mt-8 pt-6 text-sm opacity-60 text-center">
         <p>© {new Date().getFullYear()} Handyman Direct. All rights reserved.</p>
-        <p className="mt-2">Handyman Direct is a trading name of Third Axis Repair Services, Reg. No. 2008/257736/23.</p>
         <p className="mt-2">
           <a href="/Terms%20and%20Conditions" className="hover:opacity-100 underline">Terms and Conditions</a>
           {" · "}
