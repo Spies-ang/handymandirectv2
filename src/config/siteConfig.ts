@@ -5,12 +5,12 @@ export interface CompanyStat {
   label: string;
 }
 
-// Live figures from handymandirect.co.za — update here to change everywhere.
+// Live figures from handymandirect.co.za (checked 18 Dec 2026). Update here to change everywhere.
 export const companyStats: CompanyStat[] = [
-  { value: "283", label: "Quality Contractors" },
-  { value: "2744", label: "Projects Completed" },
+  { value: "285", label: "Quality Contractors" },
+  { value: "2928", label: "Projects Completed" },
   { value: "4.8★", label: "Average Rating" },
-  { value: "1717", label: "Reviews · 96% Rated & Trusted" },
+  { value: "1781", label: "Reviews · 96% Rated & Trusted" },
 ];
 
 export interface ReviewPlatform {

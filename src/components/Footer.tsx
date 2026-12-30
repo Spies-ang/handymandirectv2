@@ -48,14 +48,29 @@ const Footer = () => (
           <ul className="space-y-2 text-sm opacity-70">
             <li><a href="tel:0817533284" className="hover:opacity-100 transition-opacity">081 753 3284</a></li>
             <li><a href="tel:0658500989" className="hover:opacity-100 transition-opacity">065 850 0989</a></li>
+            <li><a href="mailto:info@handymandirect.co.za" className="hover:opacity-100 transition-opacity">info@handymandirect.co.za</a></li>
             <li><Link to="/contractors" className="hover:opacity-100 transition-opacity">Join as Contractor</Link></li>
             <li><Link to="/faq" className="hover:opacity-100 transition-opacity">FAQ</Link></li>
+            <li><a href="/About" className="hover:opacity-100 transition-opacity">About</a></li>
+            <li><a href="/Contact" className="hover:opacity-100 transition-opacity">Contact Us</a></li>
+            <li><a href="/Advice%20and%20Tips" className="hover:opacity-100 transition-opacity">Advice and Tips</a></li>
           </ul>
+          <div className="flex gap-4 mt-4 text-sm opacity-70">
+            <a href="https://www.facebook.com/handymandirect" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Facebook</a>
+            <a href="https://www.linkedin.com/company/handymandirect.co.za/" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">LinkedIn</a>
+            <a href="https://twitter.com/handymandirect_" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">X (Twitter)</a>
+          </div>
         </div>
       </div>
 
       <div className="border-t border-background/20 mt-8 pt-6 text-sm opacity-60 text-center">
-        © {new Date().getFullYear()} Handyman Direct. All rights reserved.
+        <p>© {new Date().getFullYear()} Handyman Direct. All rights reserved.</p>
+        <p className="mt-2">Handyman Direct is a trading name of Third Axis Repair Services, Reg. No. 2008/257736/23.</p>
+        <p className="mt-2">
+          <a href="/Terms%20and%20Conditions" className="hover:opacity-100 underline">Terms and Conditions</a>
+          {" · "}
+          <a href="/Privacy%20Policy" className="hover:opacity-100 underline">Privacy Policy</a>
+        </p>
       </div>
     </div>
   </footer>

@@ -231,6 +231,9 @@ const FAQPage = () => {
                   <p className="text-sm text-destructive">{error}</p>
                 )}
 
+                <p className="text-xs text-muted-foreground">
+                  We only use these details to answer your question. See our{" "}<a href="/Privacy%20Policy" className="underline hover:text-foreground">Privacy Policy</a>.
+                </p>
                 <Button type="submit" disabled={submitting}>
                   {submitting ? "Sending..." : "Send Question"}
                 </Button>

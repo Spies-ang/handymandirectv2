@@ -1,6 +1,6 @@
 # HandymanDirect website: plain HTML, CSS and JS for ASP.NET
 
-Prepared by Ian Spies (Solusite Media), November 2026, from the approved redesign.
+Prepared by Ian Spies (Solusite Media), November 2026, from the approved redesign. Updated 30 December 2026 after a check against the live site (see "Before you install" below).
 
 This package is the redesigned public website (97 pages) converted from React into plain HTML, CSS and JavaScript, so it can be dropped into the existing ASP.NET Web Forms site. There is no React, no build step and no back end in it.
 
@@ -57,6 +57,8 @@ The trade, area and trade-in-area pages share three layouts, so if you prefer on
    | `/book?trade=builder` (and other trades) | Post a job, with that trade selected if possible |
    | `/book?tier=...&service=...&trade=...` (114 links on the pricing cards) | Post a job. `tier` is beginner, intermediate or master; `service` is the option picked (for example maintenance, instant, multiple-quotes, assessment). Keep the query string if your page can use it, otherwise just the trade. |
 
+   The footer also links to your existing About, Contact, Advice and Tips, Terms and Conditions and Privacy Policy pages, plus Facebook, LinkedIn and X.
+
    External links (Hello Peter, Trustpilot, Google reviews via share.google, and the phone numbers 065 850 0989 and 081 753 3284) go to the live services and need no changes.
 
    The header always shows the logged-out state (Login and Sign Up). If you want the logged-in state there, swap those two buttons in `Site.Master` based on the session.
@@ -65,8 +67,40 @@ The trade, area and trade-in-area pages share three layouts, so if you prefer on
 7. **Fonts.** DM Sans and Plus Jakarta Sans load from Google Fonts through the stylesheet.
 8. **Titles and meta descriptions.** Titles match the React site (for example "Kitchen Services Near You | Handyman Direct"). Descriptions are the first paragraph of each page, cut to about 155 characters. Both are in `page-list.csv` and the `.aspx` directives; change them freely.
 9. **.NET version.** The `MetaDescription` attribute in the Page directive needs ASP.NET 4.0 or later. On older versions, remove it and set the description in the master page instead.
-10. **Fixed numbers.** The contractor, project and review counts on the home page are typed into the HTML. Update them there or fill them from your database.
+10. **Fixed numbers.** The contractor, project and review counts on the home page are typed into the HTML (285, 2928, 4.8, 1781, copied from the live site on 18 December 2026). Best is to fill them from your database so they never go out of date.
 11. **How the JavaScript finds things.** It only uses `data-hd-*` attributes (`data-hd-dd-toggle`, `data-hd-menu`, `data-hd-acc`, `data-hd-slider`, `data-hd-form` and so on), so you can change classes and structure freely as long as those attributes stay.
+
+## Before you install (checked against the live site, December 2026)
+
+These five points came from comparing this package with www.handymandirect.co.za as it runs today.
+
+1. **Bootstrap clashes with these pages.** The live master page loads `Content/bootstrap.css` (Bootstrap 5.2). Its utility classes have the same names as classes used here (`bg-primary`, `text-primary`, `container`, `mb-4`, `p-5`, `gap-3`, `shadow-sm` and about 40 more) and use `!important`. In a test with Bootstrap loaded, every green button turned Bootstrap blue, the trade icons turned grey and the spacing changed. Please give the redesigned pages their own master page that does not load `bootstrap.css`, and keep Bootstrap only on the pages that are not part of the redesign (login, dashboards, job posting).
+2. **Login and Register live in the current master page.** On the live site they are a popup in the master page with postbacks `ctl00$btnLogin`, `ctl00$btnRegister` and `ctl00$btnForgotPassword`. If the new master page replaces the old one, that popup and its code go with it. Please either keep the popup code in the new master page, or point the Login and Sign Up buttons (`/login`, `/signup`, `/contractor/signup`) at real pages. The live site has no `/login`, `/signup` or `/book` pages today, so those links must be mapped (see point 4 under "Things to know").
+3. **Keep the tracking tags.** Every live page loads Google Tag Manager (GTM-T7DFVFT5), Google Ads (AW-947754434), reCAPTCHA and Cloudflare Insights. `Site.Master.example` does not include them. Please copy them into any master page used by the new pages, otherwise ad conversion tracking stops.
+4. **Redirect the old URLs.** These live URLs change and need 301 redirects so Google rankings carry over:
+
+   | Old URL | New URL |
+   | --- | --- |
+   | `/builder` | `/trade/builder` |
+   | `/carpenter` | `/trade/carpenter` |
+   | `/electrician` | `/trade/electrician` |
+   | `/services/handyman` (and `/services`) | `/trade/handyman` |
+   | `/tiler` | `/trade/tiler` |
+   | `/painters` | `/trade/painter` |
+   | `/plumber` | `/trade/plumber` |
+   | `/renovator` | `/trade/renovator` |
+   | `/plasterer` | `/trade/plasterer` |
+   | `/paving` | `/trade/paver` |
+   | `/roof` | `/trade/roofer` |
+   | `/contractor` | `/trade/contractor` |
+   | `/bathroom` | `/trade/bathroom` |
+   | `/door` | `/trade/door` |
+   | `/homerepairs` | `/trade/home-repairs` |
+   | `/kitchen` | `/trade/kitchen` |
+   | `/maintenance` | `/trade/property-maintenance` |
+
+   Please also update `sitemap.xml` to the new URLs.
+5. **Pages that stay as they are.** This package does not replace About, Contact, Advice and Tips, Terms and Conditions, Privacy Policy, or the How It Works pages. The new footer links to them at their current addresses (`/About`, `/Contact`, `/Advice%20and%20Tips`, `/Terms%20and%20Conditions`, `/Privacy%20Policy`), so please keep those pages live.
 
 ## Tested
 

@@ -225,6 +225,9 @@ const ContractorsPage = () => {
                   <Textarea id="about" value={form.about} onChange={(e) => update("about", e.target.value)} placeholder="What makes you a great contractor?" rows={3} />
                 </div>
                 {formError && <p className="text-sm text-destructive">{formError}</p>}
+                <p className="text-xs text-muted-foreground">
+                  We only use these details to review your application and contact you. See our{" "}<a href="/Privacy%20Policy" className="underline hover:text-foreground">Privacy Policy</a>.
+                </p>
                 <Button type="submit" size="lg" className="w-full gap-2">
                   Submit Application <ArrowRight className="w-4 h-4" />
                 </Button>
